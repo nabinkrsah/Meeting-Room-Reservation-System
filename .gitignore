@@ -26,8 +26,9 @@ frontend/playwright/.cache/
 .DS_Store
 Thumbs.db
 
-#pdf files
-Office_Meeting Room Booking and Reservation TRD.pdf
-OSG_Office Meeting Room Booking and Reservation System PRD.pdf
-
+# Local-only files
+/Full_Info.md
+/OSG_Office Meeting Room Booking and Reservation System PRD.pdf
+/Office_Meeting Room Booking and Reservation TRD.pdf
+/office-meeting-room-booking/.env.example
 
