@@ -1,0 +1,77 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="form-field">
+    <label class="form-label" for="room-name">Room name</label>
+    <input
+      id="room-name"
+      class="form-input"
+      type="text"
+      formControlName="name"
+      placeholder="Innovation Lab C"
+      [class.has-error]="form.controls.name.touched && form.controls.name.invalid" />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <span class="form-error-text">Room name is required.</span>
+    }
+  </div>
+
+  <div class="form-row">
+    <div class="form-field">
+      <label class="form-label" for="room-location">Building / location</label>
+      <select id="room-location" class="form-select" formControlName="locationCode">
+        <option value="" disabled>Select a building</option>
+        @for (location of locations(); track location.locationCode) {
+          <option [value]="location.locationCode">{{ location.locationName }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="room-floor">Floor</label>
+      <input id="room-floor" class="form-input" type="text" formControlName="floor" placeholder="Floor 3" />
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-field">
+      <label class="form-label" for="room-capacity">Seating capacity</label>
+      <input
+        id="room-capacity"
+        class="form-input"
+        type="number"
+        min="1"
+        formControlName="capacity"
+        [class.has-error]="form.controls.capacity.touched && form.controls.capacity.invalid" />
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="room-date">Date</label>
+      <input id="room-date" class="form-input" type="date" formControlName="slotDate" />
+    </div>
+  </div>
+
+  <div class="form-field">
+    <label class="form-label" for="room-amenities">Amenities</label>
+    <input id="room-amenities" class="form-input" type="text" formControlName="amenities" placeholder="Whiteboard, Video Conf" />
+    <span class="form-hint">Comma-separated.</span>
+  </div>
+
+  <div class="form-field">
+    <label class="form-label">Fixed time slots</label>
+    <div formArrayName="slots" class="slot-rows">
+      @for (slotGroup of slotsArray.controls; track $index) {
+        <div [formGroupName]="$index" class="slot-row">
+          <input type="time" class="form-input" formControlName="localStartTime" />
+          <span class="slot-row-sep">–</span>
+          <input type="time" class="form-input" formControlName="localEndTime" />
+          <button type="button" class="btn btn-ghost btn-sm" (click)="removeSlotRow($index)" [disabled]="slotsArray.length === 1">
+            Remove
+          </button>
+        </div>
+      }
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm add-slot-btn" (click)="addSlotRow()">+ Add another slot</button>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-block" [disabled]="saving()">
+    {{ saving() ? 'Saving…' : 'Save Resource & Slots' }}
+  </button>
+</form>

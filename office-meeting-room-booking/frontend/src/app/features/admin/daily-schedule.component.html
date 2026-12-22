@@ -1,0 +1,54 @@
+<div class="schedule-filters">
+  <div class="form-field filter-field">
+    <label class="form-label" for="schedule-location">Building</label>
+    <select id="schedule-location" class="form-select" [ngModel]="selectedLocation()" (ngModelChange)="setLocation($event)">
+      <option [ngValue]="null" disabled>Select a building</option>
+      @for (location of locations(); track location.locationCode) {
+        <option [value]="location.locationCode">{{ location.locationName }}</option>
+      }
+    </select>
+  </div>
+  <div class="form-field filter-field">
+    <label class="form-label" for="schedule-date">Date</label>
+    <input id="schedule-date" type="date" class="form-input" [ngModel]="selectedDate()" (ngModelChange)="setDate($event)" />
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="skeleton" style="height: 160px; width: 100%;"></div>
+} @else if (bookings().length === 0) {
+  <div class="empty-state">
+    <p>No bookings for this building and date.</p>
+  </div>
+} @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Reference</th>
+          <th>Organizer</th>
+          <th>Meeting</th>
+          <th>Room</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (booking of bookings(); track booking.id) {
+          <tr>
+            <td>{{ booking.slotStartUtc | venueTime: venueTimezoneOf(booking) }}</td>
+            <td class="mono">{{ booking.bookingReference }}</td>
+            <td>{{ booking.organizerEmail }}</td>
+            <td>{{ booking.meetingTitle || '—' }}</td>
+            <td>{{ booking.roomName }}</td>
+            <td>
+              <span class="badge" [class.badge-success]="booking.status === 'CONFIRMED'" [class.badge-neutral]="booking.status === 'CANCELLED'">
+                {{ booking.status }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

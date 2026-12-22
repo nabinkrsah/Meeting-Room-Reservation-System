@@ -1,0 +1,83 @@
+services:
+  postgres-catalog:
+    image: postgres:16-alpine
+    container_name: postgres-catalog
+    environment:
+      POSTGRES_DB: room_catalog_db
+      POSTGRES_USER: room_catalog_app
+      POSTGRES_PASSWORD: room_catalog_dev_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata_catalog:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U room_catalog_app -d room_catalog_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres-booking:
+    image: postgres:16-alpine
+    container_name: postgres-booking
+    environment:
+      POSTGRES_DB: booking_db
+      POSTGRES_USER: booking_app
+      POSTGRES_PASSWORD: booking_dev_password
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata_booking:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking_app -d booking_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Intentional extension beyond the TRD's original two-database architecture,
+  # approved to support persistent register/login/logout (see README "Architecture
+  # Deviations"). Owned exclusively by api-gateway; no other service may access it.
+  postgres-auth:
+    image: postgres:16-alpine
+    container_name: postgres-auth
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_app
+      POSTGRES_PASSWORD: auth_dev_password
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata_auth:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_app -d auth_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Dev-only visual DB browser (not part of the application architecture) pre-configured
+  # with all three databases. Open http://localhost:5050 and log in with PGADMIN_DEFAULT_EMAIL
+  # / PGADMIN_DEFAULT_PASSWORD below (not the database credentials themselves).
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@reservehub.example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-pgadmin_dev_password}
+      PGADMIN_CONFIG_LOGIN_BANNER: "'ReserveHub local databases'"
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres-catalog:
+        condition: service_healthy
+      postgres-booking:
+        condition: service_healthy
+      postgres-auth:
+        condition: service_healthy
+
+volumes:
+  pgdata_catalog:
+  pgdata_booking:
+  pgdata_auth:
+  pgadmin_data:

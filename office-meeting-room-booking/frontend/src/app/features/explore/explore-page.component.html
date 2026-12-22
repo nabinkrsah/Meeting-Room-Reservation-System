@@ -1,0 +1,155 @@
+<div class="page-shell">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Explore Slots</h1>
+      <p class="page-subtitle">Find an open meeting room by building and date, then book it instantly.</p>
+    </div>
+  </div>
+
+  <div class="card card-pad filter-bar">
+    <div class="form-field filter-field">
+      <label class="form-label" for="location-select">Building</label>
+      <select
+        id="location-select"
+        class="form-select"
+        [ngModel]="selectedLocation()"
+        (ngModelChange)="selectedLocation.set($event)">
+        @for (location of locations(); track location.locationCode) {
+          <option [value]="location.locationCode">{{ location.locationName }} ({{ location.locationCode }})</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field filter-field">
+      <label class="form-label" for="date-input">Date</label>
+      <input
+        id="date-input"
+        type="date"
+        class="form-input"
+        [min]="minDate"
+        [ngModel]="selectedDate()"
+        (ngModelChange)="selectedDate.set($event)" />
+    </div>
+
+    <button type="button" class="btn btn-primary search-btn" (click)="search()" [disabled]="loading()">
+      {{ loading() ? 'Searching…' : 'Search' }}
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="room-grid">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="card card-pad">
+          <div class="skeleton" style="height: 18px; width: 60%; margin-bottom: 10px;"></div>
+          <div class="skeleton" style="height: 13px; width: 40%; margin-bottom: 18px;"></div>
+          <div class="skeleton" style="height: 32px; width: 100%; margin-bottom: 8px;"></div>
+          <div class="skeleton" style="height: 32px; width: 100%;"></div>
+        </div>
+      }
+    </div>
+  } @else if (hasSearched() && rooms().length === 0) {
+    <div class="empty-state card">
+      <p>No active rooms found for this building. Ask an office admin to add one.</p>
+    </div>
+  } @else {
+    <div class="room-grid">
+      @for (room of rooms(); track room.roomId) {
+        <div class="card card-pad room-card">
+          <div class="room-card-header">
+            <h3>{{ room.name }}</h3>
+            <span class="room-floor">{{ room.floor || 'Floor —' }}</span>
+          </div>
+          <p class="room-meta">Capacity {{ room.capacity }} · {{ amenitiesLabel(room.amenities) }}</p>
+
+          @if (room.slots.length === 0) {
+            <p class="no-slots">No fixed slots configured for this date.</p>
+          } @else {
+            <div class="slot-grid">
+              @for (slot of room.slots; track slot.slotId) {
+                <button
+                  type="button"
+                  class="slot-chip"
+                  [class.occupied]="slot.occupied"
+                  [disabled]="slot.occupied"
+                  (click)="selectSlot(room, slot)">
+                  {{ slot.startTimeUtc | venueTime: venueTimezone() : false }}
+                  @if (slot.occupied) {
+                    <span class="slot-chip-note">Booked</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (panelOpen()) {
+  <div class="overlay-backdrop" (click)="closePanel()"></div>
+  <aside class="slide-over" aria-label="Instant booking">
+    <div class="slide-over-header">
+      <h2>Instant Booking</h2>
+      <button type="button" class="btn btn-ghost btn-sm" aria-label="Close" (click)="closePanel()">&times;</button>
+    </div>
+
+    <div class="slide-over-body">
+      @if (panelState() === 'success') {
+        <div class="panel-success">
+          <div class="panel-success-icon">✓</div>
+          <h3>Booking confirmed</h3>
+          <p class="booking-reference">{{ lastBookingReference() }}</p>
+          <p class="panel-success-copy">Your meeting is on the calendar.</p>
+        </div>
+      } @else {
+        @if (panelState() === 'conflict') {
+          <div class="inline-alert">
+            Another employee just booked this slot. Pick another open time below.
+          </div>
+        }
+
+        <div class="booking-summary">
+          <div class="summary-row">
+            <span class="summary-label">Building</span>
+            <span>{{ activeRoom()?.name }} · {{ selectedLocation() }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Date</span>
+            <span>{{ activeSlot()?.slotDate | venueDate }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Time</span>
+            <span>
+              {{ activeSlot()?.startTimeUtc | venueTime: venueTimezone() : false }} –
+              {{ activeSlot()?.endTimeUtc | venueTime: venueTimezone() }}
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Organizer</span>
+            <span>{{ session.user()?.email }}</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="meeting-title">Meeting title (optional)</label>
+          <input
+            id="meeting-title"
+            class="form-input"
+            type="text"
+            maxlength="140"
+            placeholder="e.g. Q1 Architecture Sync"
+            [formControl]="meetingTitleControl"
+            [class.has-error]="meetingTitleControl.touched && meetingTitleControl.invalid" />
+          @if (meetingTitleControl.touched && meetingTitleControl.invalid) {
+            <span class="form-error-text">Meeting title must be 140 characters or fewer.</span>
+          }
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" (click)="confirmBooking()" [disabled]="confirming() || panelState() === 'conflict'">
+          {{ confirming() ? 'Confirming…' : 'Confirm Booking' }}
+        </button>
+      }
+    </div>
+  </aside>
+}

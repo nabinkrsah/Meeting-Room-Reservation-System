@@ -1,0 +1,35 @@
+<header class="app-nav" *ngIf="session.isAuthenticated()">
+  <div class="app-nav-inner">
+    <a class="brand" routerLink="/explore" (click)="closeMobileNav()">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span>ReserveHub</span>
+    </a>
+
+    <nav class="nav-links" [class.open]="mobileNavOpen()">
+      <a routerLink="/explore" routerLinkActive="active" (click)="closeMobileNav()">Explore Slots</a>
+      <a routerLink="/my-bookings" routerLinkActive="active" (click)="closeMobileNav()">My Bookings</a>
+      <a *ngIf="session.isAdmin()" routerLink="/admin" routerLinkActive="active" (click)="closeMobileNav()">Office Admin</a>
+
+      <div class="nav-user-mobile">
+        <span class="nav-user-name">{{ session.user()?.name }}</span>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="logout()">Log out</button>
+      </div>
+    </nav>
+
+    <div class="nav-user">
+      <span class="role-chip" [class.role-admin]="session.isAdmin()">{{ session.user()?.role === 'OFFICE_ADMIN' ? 'Admin' : 'Employee' }}</span>
+      <span class="nav-user-name">{{ session.user()?.name }}</span>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="logout()">Log out</button>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Toggle navigation" (click)="toggleMobileNav()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<app-toast-container></app-toast-container>

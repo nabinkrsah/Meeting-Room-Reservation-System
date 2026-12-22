@@ -1,0 +1,25 @@
+.slot-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.slot-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.slot-row .form-input {
+  width: auto;
+  flex: 1;
+}
+
+.slot-row-sep {
+  color: var(--color-text-muted);
+}
+
+.add-slot-btn {
+  margin-bottom: var(--space-5);
+}

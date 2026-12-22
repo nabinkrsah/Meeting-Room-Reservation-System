@@ -1,0 +1,20 @@
+<div class="page-shell">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Office Admin</h1>
+      <p class="page-subtitle">Add meeting rooms with fixed slots and review the daily booking schedule.</p>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <div class="card card-pad">
+      <h2 class="panel-heading">Add Resource & Time Slots</h2>
+      <app-add-room-form [locations]="locations()"></app-add-room-form>
+    </div>
+
+    <div class="card card-pad">
+      <h2 class="panel-heading">Daily Booking Schedule</h2>
+      <app-daily-schedule [locations]="locations()"></app-daily-schedule>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+.admin-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.panel-heading {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: var(--space-4);
+}
+
+@media (max-width: 900px) {
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+}

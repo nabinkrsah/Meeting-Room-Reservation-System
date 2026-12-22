@@ -1,0 +1,33 @@
+# Secrets
+.env
+
+# Java / Maven
+target/
+*.class
+.mvn/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+#pdf files
+Office_Meeting Room Booking and Reservation TRD.pdf
+OSG_Office Meeting Room Booking and Reservation System PRD.pdf
+
+

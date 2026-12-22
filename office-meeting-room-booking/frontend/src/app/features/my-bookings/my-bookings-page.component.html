@@ -1,0 +1,79 @@
+<div class="page-shell">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My Bookings</h1>
+      <p class="page-subtitle">Your reservations, newest first. Cancel an upcoming meeting in one click.</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="card card-pad">
+      <div class="skeleton" style="height: 20px; width: 100%; margin-bottom: 12px;"></div>
+      <div class="skeleton" style="height: 20px; width: 100%; margin-bottom: 12px;"></div>
+      <div class="skeleton" style="height: 20px; width: 100%;"></div>
+    </div>
+  } @else if (bookings().length === 0) {
+    <div class="empty-state card">
+      <p>You don't have any bookings yet. Head to Explore Slots to reserve a room.</p>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Meeting</th>
+            <th>Room</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (booking of bookings(); track booking.id) {
+            <tr>
+              <td class="mono">{{ booking.bookingReference }}</td>
+              <td>{{ booking.meetingTitle || '—' }}</td>
+              <td>{{ booking.roomName }}</td>
+              <td>{{ booking.locationCode }}</td>
+              <td>{{ booking.slotDate | venueDate }}</td>
+              <td>
+                {{ booking.slotStartUtc | venueTime: booking.venueTimezone : false }} –
+                {{ booking.slotEndUtc | venueTime: booking.venueTimezone }}
+              </td>
+              <td>
+                <span class="badge" [class.badge-success]="booking.status === 'CONFIRMED'" [class.badge-neutral]="booking.status === 'CANCELLED'">
+                  {{ booking.status }}
+                </span>
+              </td>
+              <td>
+                @if (isUpcomingConfirmed(booking)) {
+                  <button type="button" class="btn btn-danger btn-sm" (click)="requestCancel(booking)">Cancel</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (pendingCancel(); as booking) {
+  <div class="overlay-backdrop" (click)="dismissCancelDialog()"></div>
+  <div class="confirm-dialog card">
+    <h3>Cancel this meeting?</h3>
+    <p>
+      <strong>{{ booking.roomName }}</strong> on {{ booking.slotDate | venueDate }} at
+      {{ booking.slotStartUtc | venueTime: booking.venueTimezone }} will be released immediately.
+    </p>
+    <div class="confirm-dialog-actions">
+      <button type="button" class="btn btn-secondary" (click)="dismissCancelDialog()">Keep booking</button>
+      <button type="button" class="btn btn-danger" (click)="confirmCancel()" [disabled]="cancelling()">
+        {{ cancelling() ? 'Cancelling…' : 'Cancel meeting' }}
+      </button>
+    </div>
+  </div>
+}

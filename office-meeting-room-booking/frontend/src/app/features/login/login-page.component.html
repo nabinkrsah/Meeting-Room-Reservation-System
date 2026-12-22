@@ -1,0 +1,112 @@
+<div class="login-shell">
+  <div class="login-panel">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span>ReserveHub</span>
+    </div>
+    <p class="login-tagline">Smart Meeting Room Booking for your office.</p>
+
+    <div class="mode-tabs">
+      <button type="button" [class.active]="mode() === 'login'" (click)="setMode('login')">Sign in</button>
+      <button type="button" [class.active]="mode() === 'register'" (click)="setMode('register')">Create account</button>
+    </div>
+
+    @if (mode() === 'login') {
+      <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="login-email">Work email</label>
+          <input
+            id="login-email"
+            class="form-input"
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            placeholder="you@demo.internal"
+            [class.has-error]="loginForm.controls.email.touched && loginForm.controls.email.invalid" />
+          @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+            <span class="form-error-text">Enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="login-password">Password</label>
+          <input
+            id="login-password"
+            class="form-input"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            [class.has-error]="loginForm.controls.password.touched && loginForm.controls.password.invalid" />
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+            <span class="form-error-text">Password is required.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+          {{ submitting() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+    } @else {
+      <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="reg-name">Full name</label>
+          <input
+            id="reg-name"
+            class="form-input"
+            type="text"
+            formControlName="name"
+            autocomplete="name"
+            placeholder="Taylor Kim"
+            [class.has-error]="registerForm.controls.name.touched && registerForm.controls.name.invalid" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="reg-email">Work email</label>
+          <input
+            id="reg-email"
+            class="form-input"
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            placeholder="you@demo.internal"
+            [class.has-error]="registerForm.controls.email.touched && registerForm.controls.email.invalid" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="reg-password">Password</label>
+          <input
+            id="reg-password"
+            class="form-input"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            placeholder="At least 8 characters"
+            [class.has-error]="registerForm.controls.password.touched && registerForm.controls.password.invalid" />
+          @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+            <span class="form-error-text">Password must be 8-72 characters.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting()">
+          {{ submitting() ? 'Creating account…' : 'Create account' }}
+        </button>
+      </form>
+    }
+
+    <div class="demo-accounts">
+      <p class="demo-title">Demo accounts</p>
+      <div class="demo-list">
+        @for (account of demoAccounts; track account.email) {
+          <button type="button" class="demo-card" (click)="useDemoAccount(account)">
+            <span class="demo-name">{{ account.label }}</span>
+            <span class="demo-email">{{ account.email }}</span>
+            <span class="badge" [class.badge-success]="account.roleLabel === 'Employee'" [class.badge-warning]="account.roleLabel === 'Office Admin'">
+              {{ account.roleLabel }}
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</div>
